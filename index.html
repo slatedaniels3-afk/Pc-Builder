@@ -4,448 +4,391 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SlateForge | Custom PC Builder</title>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
+<title>SlateForge | PC Builder</title>
+<meta name="description" content="Design, configure, and visualize custom PCs in 3D with SlateForge.">
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
-  --bg:#0b1017;
-  --panel:#111923;
-  --panel2:#182330;
-  --border:#263442;
-  --text:#edf2f7;
-  --muted:#8796a7;
-  --accent:#a9e66b;
-  --blue:#6eb9ed;
+  --bg:#090d14;
+  --panel:#111925;
+  --panel2:#172231;
+  --line:#26364a;
+  --text:#edf4ff;
+  --muted:#8fa2b9;
+  --blue:#54a8ff;
+  --cyan:#65e0d1;
+  --green:#57d69a;
+  --red:#ff7777;
+  --yellow:#ffd479;
 }
 
-* {box-sizing:border-box;margin:0;padding:0}
+* { box-sizing:border-box; }
 
 body {
+  margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:'DM Sans',sans-serif;
-  min-height:100vh;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
 }
 
-button,select {font:inherit}
-button {cursor:pointer}
+button,input,select { font:inherit; }
+
+button {
+  cursor:pointer;
+  border:1px solid var(--line);
+  color:var(--text);
+  background:#1a293b;
+  padding:11px 15px;
+  border-radius:9px;
+  transition:.18s;
+}
+
+button:hover {
+  background:#263d57;
+  border-color:var(--blue);
+}
+
+button.primary {
+  background:#2368b5;
+  border-color:#3988dc;
+}
+
+button.primary:hover { background:#3283d8; }
+
+button.danger {
+  background:#42252d;
+  border-color:#71404a;
+}
 
 header {
-  height:72px;
-  border-bottom:1px solid var(--border);
+  height:68px;
+  padding:0 25px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:0 4%;
-  background:#0d141d;
+  border-bottom:1px solid var(--line);
+  background:#0d1420;
 }
 
 .logo {
-  font-family:'Manrope',sans-serif;
-  font-size:23px;
-  font-weight:800;
-  letter-spacing:-1px;
+  font-size:22px;
+  font-weight:850;
+  letter-spacing:-.8px;
 }
 
-.logo span {color:var(--accent)}
+.logo span { color:var(--blue); }
 
 .header-right {
   display:flex;
   align-items:center;
-  gap:20px;
+  gap:12px;
+  color:var(--muted);
+  font-size:12px;
 }
 
-.status {
-  font-size:11px;
-  color:var(--accent);
-  background:#1b2c20;
-  padding:8px 12px;
-  border-radius:20px;
+.status-dot {
+  display:inline-block;
+  width:8px;
+  height:8px;
+  background:var(--green);
+  border-radius:50%;
+  margin-right:6px;
 }
 
-.container {
+main {
   max-width:1600px;
   margin:auto;
-  padding:30px 3%;
+  padding:22px;
 }
 
-.heading {
+.page-heading {
   display:flex;
   justify-content:space-between;
-  align-items:end;
-  margin-bottom:26px;
-  gap:20px;
+  align-items:flex-end;
+  gap:15px;
+  margin-bottom:20px;
 }
 
-.heading h1 {
-  font-family:'Manrope',sans-serif;
-  font-size:32px;
-  letter-spacing:-1.3px;
+h1 {
+  margin:0 0 6px;
+  font-size:27px;
+  letter-spacing:-.7px;
 }
 
-.heading p {
+.subtitle {
   color:var(--muted);
   font-size:13px;
-  margin-top:7px;
 }
 
-.main-grid {
+.layout {
   display:grid;
-  grid-template-columns:310px minmax(0,1fr) 280px;
-  gap:17px;
+  grid-template-columns:340px minmax(350px,1fr) 300px;
+  gap:16px;
   align-items:start;
 }
 
 .panel {
   background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:10px;
+  border:1px solid var(--line);
+  border-radius:13px;
   overflow:hidden;
 }
 
 .panel-heading {
-  padding:18px;
-  border-bottom:1px solid var(--border);
-}
-
-.panel-heading h2 {
-  font-size:14px;
-  font-weight:700;
-}
-
-.panel-heading p {
-  color:var(--muted);
-  font-size:11px;
-  margin-top:5px;
-}
-
-.parts-list {padding:10px}
-
-.part {
-  padding:13px 11px;
-  border-radius:7px;
-  margin-bottom:5px;
-  transition:.2s;
-}
-
-.part:hover {background:var(--panel2)}
-
-.part.active {background:#1b2b31}
-
-.part-top {
+  padding:16px;
+  border-bottom:1px solid var(--line);
+  font-weight:750;
   display:flex;
-  justify-content:space-between;
   align-items:center;
+  justify-content:space-between;
+}
+
+.panel-content { padding:15px; }
+
+.category {
+  margin-bottom:17px;
+}
+
+.category-title {
+  font-size:11px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  font-weight:800;
   margin-bottom:8px;
 }
 
-.part-label {
+.field { margin-bottom:12px; }
+
+.field label {
+  display:block;
   font-size:12px;
-  font-weight:700;
+  color:#b7c7d9;
+  margin-bottom:6px;
 }
 
-.part-icon {font-size:17px}
-
-select {
+select,input[type="text"] {
   width:100%;
-  padding:10px;
-  background:#0c141e;
+  background:#0d1723;
+  border:1px solid var(--line);
+  border-radius:8px;
   color:var(--text);
-  border:1px solid var(--border);
-  border-radius:5px;
+  padding:10px;
   outline:none;
-  font-size:11px;
 }
 
-select:focus {border-color:var(--accent)}
-
-.part-price {
-  font-size:10px;
-  color:var(--accent);
-  margin-top:7px;
+select:focus,input:focus {
+  border-color:var(--blue);
 }
 
-.viewer-panel {min-width:0}
+.component-info {
+  background:#0c1520;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px;
+  margin-top:8px;
+  font-size:12px;
+  line-height:1.65;
+  color:var(--muted);
+}
+
+.component-info strong { color:var(--text); }
+
+.viewer-panel { min-width:0; }
 
 .viewer-toolbar {
   display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:15px 17px;
-  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+  gap:8px;
+  padding:12px;
+  border-bottom:1px solid var(--line);
 }
 
-.viewer-toolbar strong {font-size:12px}
-
-.viewer-toolbar span {
-  font-size:10px;
-  color:var(--muted);
+.viewer-toolbar button {
+  padding:8px 11px;
+  font-size:12px;
 }
 
 #viewer {
-  height:550px;
-  position:relative;
-  background:
-    radial-gradient(ellipse at 50% 45%,#263541 0%,#141f2b 42%,#0c131d 100%);
-  overflow:hidden;
-}
-
-#viewer canvas {
   width:100%;
-  height:100%;
+  height:590px;
   display:block;
+  background:
+    radial-gradient(ellipse at center,#1a2b3c 0%,#0b111b 72%);
 }
 
-.viewer-label {
-  position:absolute;
-  bottom:15px;
-  left:15px;
-  font-size:10px;
-  color:#8fa0ad;
+.viewer-footer {
+  padding:12px 15px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.viewer-footer strong { color:var(--cyan); }
+
+.range-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 15px 14px;
+}
+
+.range-row label {
+  font-size:12px;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+.range-row input { width:100%; }
+
+.right-panel .panel-content { padding:14px; }
+
+.summary-card {
+  padding:13px;
+  background:#0c1520;
+  border:1px solid var(--line);
+  border-radius:9px;
+  margin-bottom:12px;
+}
+
+.summary-label {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.summary-value {
+  font-size:24px;
+  font-weight:800;
+  margin-top:4px;
+}
+
+.summary-value.small { font-size:17px; }
+
+.check-item {
+  display:flex;
+  gap:9px;
+  padding:10px 0;
+  border-bottom:1px solid #243144;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.check-icon {
+  font-size:15px;
+  flex-shrink:0;
+}
+
+.check-good { color:var(--green); }
+.check-warn { color:var(--yellow); }
+.check-bad { color:var(--red); }
+
+.action-stack {
+  display:grid;
+  gap:8px;
+  margin-top:14px;
+}
+
+.action-stack button { width:100%; }
+
+.bottom-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:16px;
+}
+
+.table-wrap { overflow-x:auto; }
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:12px;
+  min-width:400px;
+}
+
+th,td {
+  text-align:left;
+  padding:11px;
+  border-bottom:1px solid var(--line);
+}
+
+th {
+  color:var(--muted);
+  font-weight:700;
+  background:#0d1723;
+}
+
+td { color:#dce8f5; }
+
+.muted { color:var(--muted); }
+
+.upload-row {
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.upload-row strong {
+  display:block;
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+.upload-row input {
+  width:100%;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.note {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-top:12px;
+}
+
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:#1e3449;
+  border:1px solid #4779a5;
+  border-radius:9px;
+  padding:12px 18px;
+  font-size:13px;
+  z-index:20;
+  transition:.25s;
   pointer-events:none;
 }
 
-.viewer-controls {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  padding:12px;
-  border-top:1px solid var(--border);
-}
-
-.small-btn {
-  padding:8px 12px;
-  background:var(--panel2);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:5px;
-  font-size:10px;
-}
-
-.small-btn:hover {border-color:var(--accent)}
-
-.summary {padding:17px}
-
-.summary-title {
-  font-size:14px;
-  font-weight:800;
-  margin-bottom:18px;
-}
-
-.build-name {
-  font-size:11px;
-  color:var(--muted);
-  margin-bottom:5px;
-}
-
-.build-total {
-  font-family:'Manrope',sans-serif;
-  font-size:33px;
-  font-weight:800;
-  color:var(--accent);
-  margin-bottom:4px;
-}
-
-.tax-note {
-  color:var(--muted);
-  font-size:10px;
-}
-
-.divider {
-  height:1px;
-  background:var(--border);
-  margin:18px 0;
-}
-
-.summary-item {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  font-size:11px;
-  margin-bottom:13px;
-}
-
-.summary-item span:first-child {color:var(--muted)}
-.summary-item strong {text-align:right}
-
-.spec {
-  padding:11px;
-  background:#0d151e;
-  border-radius:6px;
-  margin-bottom:8px;
-}
-
-.spec-label {
-  color:var(--muted);
-  font-size:10px;
-}
-
-.spec-value {
-  font-size:12px;
-  font-weight:700;
-  margin-top:5px;
-}
-
-.compatibility {
-  padding:11px;
-  border-radius:6px;
-  font-size:10px;
-  line-height:1.6;
-  background:#1b2b20;
-  color:var(--accent);
-}
-
-.action-btn {
-  width:100%;
-  padding:13px;
-  border:0;
-  border-radius:6px;
-  background:var(--accent);
-  color:#111a14;
-  font-size:11px;
-  font-weight:800;
-  margin-top:10px;
-  transition:.2s;
-}
-
-.action-btn:hover {
-  background:#c5f28f;
-  transform:translateY(-1px);
-}
-
-.action-secondary {
-  background:#243442;
-  color:white;
-}
-
-.action-secondary:hover {background:#344b5d}
-
-.bottom-section {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:17px;
-  margin-top:18px;
-}
-
-.info-panel {padding:20px}
-
-.info-panel h3 {
-  font-size:13px;
-  margin-bottom:15px;
-}
-
-.info-panel p {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.8;
-}
-
-.compat-row {
-  display:flex;
-  justify-content:space-between;
-  padding:9px 0;
-  border-bottom:1px solid var(--border);
-  font-size:11px;
-}
-
-.compat-row span {color:var(--muted)}
-
-.modal {
-  position:fixed;
-  inset:0;
-  z-index:100;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  background:#000b;
-  padding:20px;
-}
-
-.modal.open {display:flex}
-
-.modal-content {
-  width:min(500px,100%);
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:25px;
-  max-height:90vh;
-  overflow:auto;
-}
-
-.modal-content h2 {
-  font-family:'Manrope',sans-serif;
-  font-size:23px;
-  margin-bottom:10px;
-}
-
-.modal-content p {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.7;
-  margin-bottom:20px;
-}
-
-.modal-actions {
-  display:grid;
-  gap:10px;
-}
-
-.modal-close {
-  float:right;
-  background:none;
-  border:0;
-  color:var(--muted);
-  font-size:23px;
-}
-
-footer {
-  border-top:1px solid var(--border);
-  padding:24px 4%;
-  margin-top:35px;
-  display:flex;
-  justify-content:space-between;
-  color:var(--muted);
-  font-size:10px;
-}
+#toast.show { transform:translateX(-50%) translateY(0); }
 
 @media(max-width:1150px) {
-  .main-grid {
-    grid-template-columns:270px minmax(0,1fr);
+  .layout {
+    grid-template-columns:300px minmax(300px,1fr);
   }
-  .summary-panel {
+  .right-panel {
     grid-column:1/-1;
   }
-  .summary {
+  .right-panel .panel-content {
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:15px;
+    gap:12px;
   }
 }
 
-@media(max-width:700px) {
-  .container {padding:22px 4%}
-  .heading {align-items:start;flex-direction:column}
-  .heading h1 {font-size:26px}
-  .main-grid {grid-template-columns:1fr}
-  .summary-panel {grid-column:auto}
-  #viewer {height:400px}
-  .bottom-section {grid-template-columns:1fr}
-  .summary {display:block}
-  header {padding:0 4%}
-  .status {display:none}
-  footer {flex-direction:column;gap:10px}
+@media(max-width:750px) {
+  main { padding:12px; }
+  header { padding:0 14px; }
+  .layout,.bottom-grid { grid-template-columns:1fr; }
+  .right-panel { grid-column:auto; }
+  .right-panel .panel-content { display:block; }
+  #viewer { height:440px; }
+  .page-heading { align-items:flex-start; flex-direction:column; }
 }
 </style>
 </head>
@@ -453,1165 +396,1415 @@ footer {
 <body>
 
 <header>
-  <div class="logo">Slate<span>Forge</span></div>
+  <div class="logo">SLATE<span>FORGE</span></div>
   <div class="header-right">
-    <div class="status">● 3D BUILDER ONLINE</div>
-    <button class="small-btn" onclick="resetBuild()">Reset build ↺</button>
+    <span><span class="status-dot"></span>3D BUILDER ONLINE</span>
+    <span>REFERENCE BUILD 01</span>
   </div>
 </header>
 
-<div class="container">
+<main>
 
-  <div class="heading">
+  <div class="page-heading">
     <div>
-      <h1>Build your perfect PC.</h1>
-      <p>Choose your components. Design your machine. Make it yours.</p>
+      <h1>PC Configuration Studio</h1>
+      <div class="subtitle">Configure components. Inspect clearances. Build in 3D.</div>
     </div>
-    <div class="status">CUSTOM PC CONFIGURATOR</div>
+    <button class="primary" onclick="resetBuild()">Reset reference build</button>
   </div>
 
-  <div class="main-grid">
+  <div class="layout">
 
     <!-- COMPONENT SELECTOR -->
-
-    <div class="panel">
+    <section class="panel">
       <div class="panel-heading">
-        <h2>01 / Components</h2>
-        <p>Select your hardware configuration</p>
+        <span>Components</span>
+        <span class="muted" style="font-size:11px">BUILD CONFIGURATION</span>
       </div>
 
-      <div class="parts-list" id="partsList"></div>
-    </div>
+      <div class="panel-content">
 
+        <div class="category">
+          <div class="category-title">Case</div>
+          <div class="field">
+            <label>PC case</label>
+            <select id="caseSelect">
+              <option value="corsair4000d">Corsair 4000D Airflow</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="category">
+          <div class="category-title">Core components</div>
+
+          <div class="field">
+            <label>Processor</label>
+            <select id="cpuSelect">
+              <option value="ryzen7600">AMD Ryzen 5 7600</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Motherboard</label>
+            <select id="boardSelect">
+              <option value="msib650m">MSI PRO B650M-A WIFI</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Graphics card</label>
+            <select id="gpuSelect">
+              <option value="sapphire7700">Sapphire PULSE Radeon RX 7700 XT 12GB</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Memory</label>
+            <select id="ramSelect">
+              <option value="ddr5">32GB DDR5 (2 × 16GB) reference kit</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Storage</label>
+            <select id="ssdSelect">
+              <option value="nvme">1TB M.2 2280 NVMe SSD reference</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="category">
+          <div class="category-title">Cooling and power</div>
+
+          <div class="field">
+            <label>CPU cooler</label>
+            <select id="coolerSelect">
+              <option value="pa120">Thermalright Peerless Assassin 120 SE</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Power supply</label>
+            <select id="psuSelect">
+              <option value="tt750">Thermaltake Toughpower GT 750W</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="component-info" id="componentInfo">
+          <strong>Reference configuration</strong><br>
+          Select a component category to inspect its specifications.
+        </div>
+
+      </div>
+    </section>
 
     <!-- 3D VIEWER -->
+    <section class="panel viewer-panel">
 
-    <div class="panel viewer-panel">
+      <div class="panel-heading">
+        <span>3D Assembly</span>
+        <span class="muted" style="font-size:11px">MILLIMETERS</span>
+      </div>
 
       <div class="viewer-toolbar">
-        <strong>02 / 3D Assembly</strong>
-        <span>DRAG TO ROTATE · SCROLL TO ZOOM</span>
+        <button onclick="setView('front')">Front</button>
+        <button onclick="setView('side')">Side</button>
+        <button onclick="setView('top')">Top</button>
+        <button onclick="setView('iso')">Isometric</button>
+        <button onclick="toggleGlass()">Toggle glass</button>
+        <button onclick="toggleLabels()">Labels</button>
       </div>
 
-      <div id="viewer">
-        <div class="viewer-label">SLATEFORGE 3D ENGINE · PREVIEW MODEL</div>
+      <canvas id="viewer"></canvas>
+
+      <div class="range-row">
+        <label>Exploded view</label>
+        <input id="explode" type="range" min="0" max="100" value="0">
+        <span id="explodeValue" class="muted">0%</span>
       </div>
 
-      <div class="viewer-controls">
-        <button class="small-btn" onclick="setView('front')">Front view</button>
-        <button class="small-btn" onclick="setView('side')">Side view</button>
-        <button class="small-btn" onclick="setView('top')">Top view</button>
-        <button class="small-btn" onclick="setView('default')">Reset camera</button>
-        <button class="small-btn" onclick="toggleExploded()">Exploded view</button>
+      <div class="viewer-footer">
+        <span>Drag to rotate · Scroll to zoom</span>
+        <span><strong id="modelStatus">ASSEMBLY LOADED</strong></span>
       </div>
 
-    </div>
+    </section>
 
+    <!-- CHECKS -->
+    <section class="panel right-panel">
+      <div class="panel-heading">
+        <span>Build analysis</span>
+        <span style="color:var(--green);font-size:11px">LIVE</span>
+      </div>
 
-    <!-- SUMMARY -->
-
-    <div class="panel summary-panel">
-      <div class="summary">
+      <div class="panel-content">
 
         <div>
-          <div class="summary-title">03 / Build Summary</div>
-
-          <div class="build-name">Estimated component total</div>
-          <div class="build-total" id="total">$1,000</div>
-          <div class="tax-note">USD · Before taxes and shipping</div>
-
-          <div class="divider"></div>
-
-          <div class="summary-item">
-            <span>Components</span>
-            <strong id="componentCount">7</strong>
+          <div class="summary-card">
+            <div class="summary-label">COMPATIBILITY STATUS</div>
+            <div class="summary-value small" id="compatStatus">Checking...</div>
           </div>
 
-          <div class="summary-item">
-            <span>Estimated power</span>
-            <strong id="power">450W</strong>
+          <div class="summary-card">
+            <div class="summary-label">ESTIMATED POWER</div>
+            <div class="summary-value" id="powerValue">500W</div>
+            <div class="summary-label">Illustrative system estimate</div>
           </div>
 
-          <div class="summary-item">
-            <span>Build category</span>
-            <strong id="category">Gaming</strong>
+          <div class="summary-card">
+            <div class="summary-label">CASE DIMENSIONS</div>
+            <div class="summary-value small">453 × 230 × 466</div>
+            <div class="summary-label">Length × width × height</div>
           </div>
         </div>
 
         <div>
-          <div class="summary-title">Configuration</div>
-          <div id="summarySpecs"></div>
+          <div class="category-title">Compatibility checks</div>
+          <div id="checks"></div>
 
-          <div class="divider"></div>
-
-          <div class="compatibility" id="compatibility">
-            ● Checking configuration...
+          <div class="action-stack">
+            <button class="primary" onclick="exportSTL()">Export assembly STL</button>
+            <button onclick="downloadBOM()">Download parts list CSV</button>
+            <button onclick="saveBuild()">Save build JSON</button>
+            <button onclick="document.getElementById('loadBuild').click()">Load build JSON</button>
+            <input type="file" id="loadBuild" accept=".json" hidden>
           </div>
-
-          <button class="action-btn" onclick="openModal('parts')">
-            Order individual parts ↗
-          </button>
-
-          <button class="action-btn action-secondary" onclick="openModal('prebuilt')">
-            Order assembled PC ↗
-          </button>
-
-          <button class="action-btn action-secondary" onclick="exportCAD()">
-            Download 3D model ↓
-          </button>
         </div>
 
       </div>
-    </div>
+    </section>
 
   </div>
 
+  <!-- LOWER PANELS -->
+  <div class="bottom-grid">
 
-  <!-- ADDITIONAL DETAILS -->
+    <section class="panel">
+      <div class="panel-heading">
+        <span>Bill of materials</span>
+        <span class="muted" style="font-size:11px">BOM</span>
+      </div>
 
-  <div class="bottom-section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Model</th>
+              <th>Dimensions (mm)</th>
+              <th>Data quality</th>
+            </tr>
+          </thead>
+          <tbody id="bomBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-    <div class="panel info-panel">
-      <h3>Build compatibility</h3>
-      <div id="compatDetails"></div>
-    </div>
+    <section class="panel">
+      <div class="panel-heading">
+        <span>Import component models</span>
+        <span class="muted" style="font-size:11px">YOUR CAD FILES</span>
+      </div>
 
-    <div class="panel info-panel">
-      <h3>About your build</h3>
-      <p>
-        SlateForge creates a visual representation of your
-        selected PC components. Component prices and specifications
-        are sample catalog data for this prototype.
-        The 3D model is a configurable conceptual assembly,
-        not a manufacturer-accurate engineering model.
-      </p>
-      <br>
-      <p>
-        The STL export contains the generated assembly geometry.
-        It can be opened in Blender, FreeCAD, Fusion, and other
-        3D applications. It is a mesh, not a parametric CAD project.
-      </p>
-    </div>
+      <div class="panel-content">
+        <div id="uploads"></div>
 
-  </div>
+        <p class="note">
+          Upload a separate model for each component. Supported formats:
+          STL, OBJ, GLB, and GLTF. Uploaded models are fitted to the
+          reference component's bounding dimensions for visualization.
+          For STEP files, convert them to STL or GLB before importing.
+        </p>
 
-</div>
-
-
-<!-- ORDER MODAL -->
-
-<div class="modal" id="orderModal">
-  <div class="modal-content">
-
-    <button class="modal-close" onclick="closeModal()">×</button>
-
-    <h2 id="modalTitle">Order your build</h2>
-
-    <p id="modalDescription"></p>
-
-    <div id="orderDetails"></div>
-
-    <div style="margin-top:20px">
-      <label style="font-size:11px;display:block;margin-bottom:8px">
-        Your email address
-      </label>
-      <input id="customerEmail" type="email"
-        placeholder="you@example.com"
-        style="width:100%;padding:12px;background:#0c141e;color:white;border:1px solid #263442;border-radius:6px">
-    </div>
-
-    <div class="modal-actions" style="margin-top:18px">
-      <button class="action-btn" onclick="submitOrder()">Prepare order inquiry ↗</button>
-      <button class="small-btn" onclick="closeModal()">Cancel</button>
-    </div>
-
-    <p style="margin-top:14px;font-size:10px">
-      Demo mode: this creates an email inquiry. No payment is taken and
-      no hardware is automatically ordered.
-    </p>
+        <p class="note">
+          Uploaded geometry is not automatically verified against the
+          manufacturer's engineering drawings. Check the original CAD
+          dimensions before using an exported model for manufacturing.
+        </p>
+      </div>
+    </section>
 
   </div>
-</div>
 
+</main>
 
-<footer>
-  <div>© <span id="year"></span> SlateForge. All rights reserved.</div>
-  <div>Designed for builders. Built for possibilities.</div>
-</footer>
+<div id="toast"></div>
 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
 
 <script type="module">
 
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLExporter } from "three/addons/exporters/STLExporter.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
+/* =========================================================
+   REFERENCE COMPONENT DATABASE
 
-// =====================================
-// COMPONENT CATALOG
-// =====================================
+   All dimensions are millimeters.
+   "verified" means sourced from a manufacturer specification.
+   "approx" means a visual reference dimension, not a verified
+   manufacturer engineering drawing.
+========================================================= */
 
-const catalog = {
+const parts = {
 
-  cpu: {
-    label:'Processor',
-    icon:'▣',
-    options:[
-      {name:'AMD Ryzen 5 7600',price:199,power:65,platform:'AM5'},
-      {name:'AMD Ryzen 7 7800X3D',price:349,power:120,platform:'AM5'},
-      {name:'AMD Ryzen 9 9950X',price:549,power:170,platform:'AM5'},
-      {name:'Intel Core i5-14600K',price:279,power:125,platform:'LGA1700'},
-      {name:'Intel Core i7-14700K',price:379,power:125,platform:'LGA1700'}
-    ]
+  corsair4000d: {
+    name:"Corsair 4000D Airflow",
+    type:"Case",
+    x:230,y:466,z:453,
+    gpuLimit:360,
+    coolerLimit:170,
+    psuLimit:220,
+    verified:true,
+    source:"Corsair official specifications"
   },
 
-  gpu: {
-    label:'Graphics Card',
-    icon:'▰',
-    options:[
-      {name:'RTX 4060',price:299,power:115},
-      {name:'RTX 4070 SUPER',price:599,power:220},
-      {name:'RTX 4080 SUPER',price:999,power:320},
-      {name:'RTX 5080',price:999,power:360},
-      {name:'Radeon RX 7800 XT',price:499,power:263}
-    ]
+  ryzen7600: {
+    name:"AMD Ryzen 5 7600",
+    type:"CPU",
+    x:40,y:5,z:40,
+    socket:"AM5",
+    watts:65,
+    verified:false,
+    source:"CPU package visual reference"
   },
 
-  motherboard: {
-    label:'Motherboard',
-    icon:'▦',
-    options:[
-      {name:'B650 ATX',price:159,platform:'AM5',size:'ATX'},
-      {name:'X870 ATX',price:249,platform:'AM5',size:'ATX'},
-      {name:'B760 ATX',price:149,platform:'LGA1700',size:'ATX'},
-      {name:'Z790 ATX',price:229,platform:'LGA1700',size:'ATX'}
-    ]
+  msib650m: {
+    name:"MSI PRO B650M-A WIFI",
+    type:"Motherboard",
+    x:243.84,y:243.84,z:6,
+    socket:"AM5",
+    memory:"DDR5",
+    form:"Micro-ATX",
+    verified:true,
+    source:"MSI official specifications"
   },
 
-  ram: {
-    label:'Memory',
-    icon:'▥',
-    options:[
-      {name:'16GB DDR5',price:55},
-      {name:'32GB DDR5',price:95},
-      {name:'64GB DDR5',price:179},
-      {name:'128GB DDR5',price:349}
-    ]
+  sapphire7700: {
+    name:"Sapphire PULSE Radeon RX 7700 XT 12GB",
+    type:"GPU",
+    x:52.57,y:128.75,z:280,
+    watts:230,
+    verified:true,
+    source:"Sapphire official specifications"
   },
 
-  storage: {
-    label:'Storage',
-    icon:'▤',
-    options:[
-      {name:'1TB NVMe SSD',price:65},
-      {name:'2TB NVMe SSD',price:115},
-      {name:'4TB NVMe SSD',price:249},
-      {name:'8TB NVMe SSD',price:499}
-    ]
+  ddr5: {
+    name:"32GB DDR5 reference kit (2 × 16GB)",
+    type:"RAM",
+    x:6,y:34,z:133.35,
+    memory:"DDR5",
+    verified:false,
+    source:"Generic DIMM reference dimensions"
   },
 
-  cooler: {
-    label:'CPU Cooling',
-    icon:'❄',
-    options:[
-      {name:'Air Cooler',price:39},
-      {name:'Dual Tower Air Cooler',price:75},
-      {name:'240mm Liquid Cooler',price:109},
-      {name:'360mm Liquid Cooler',price:149}
-    ]
+  nvme: {
+    name:"1TB M.2 2280 NVMe SSD reference",
+    type:"Storage",
+    x:2.4,y:22,z:80,
+    verified:false,
+    source:"M.2 2280 form-factor reference"
   },
 
-  psu: {
-    label:'Power Supply',
-    icon:'⚡',
-    options:[
-      {name:'650W 80+ Gold',price:89,power:650},
-      {name:'750W 80+ Gold',price:109,power:750},
-      {name:'850W 80+ Gold',price:139,power:850},
-      {name:'1000W 80+ Gold',price:189,power:1000},
-      {name:'1200W 80+ Platinum',price:259,power:1200}
-    ]
+  pa120: {
+    name:"Thermalright Peerless Assassin 120 SE",
+    type:"CPU Cooler",
+    x:110,y:155,z:125,
+    socket:"AM5",
+    verified:true,
+    source:"Thermalright official specifications"
   },
 
-  case: {
-    label:'PC Case',
-    icon:'▣',
-    options:[
-      {name:'Compact Mini Tower',price:69,size:'compact'},
-      {name:'Standard Mid Tower',price:99,size:'standard'},
-      {name:'Panoramic ATX Case',price:149,size:'large'},
-      {name:'Full Tower',price:199,size:'full'}
-    ]
+  tt750: {
+    name:"Thermaltake Toughpower GT 750W",
+    type:"Power Supply",
+    x:150,y:86,z:140,
+    watts:750,
+    verified:true,
+    source:"Thermaltake official specifications"
   }
 
 };
 
+const slots = [
+  ["case","Case","corsair4000d"],
+  ["cpu","CPU","ryzen7600"],
+  ["board","Motherboard","msib650m"],
+  ["gpu","GPU","sapphire7700"],
+  ["ram","RAM","ddr5"],
+  ["ssd","Storage","nvme"],
+  ["cooler","CPU Cooler","pa120"],
+  ["psu","Power Supply","tt750"]
+];
 
-// Initial configuration
-
-let selected = {
-  cpu:0,
-  gpu:1,
-  motherboard:0,
-  ram:1,
-  storage:1,
-  cooler:1,
-  psu:1,
-  case:2
+const defaultBuild = {
+  case:"corsair4000d",
+  cpu:"ryzen7600",
+  board:"msib650m",
+  gpu:"sapphire7700",
+  ram:"ddr5",
+  ssd:"nvme",
+  cooler:"pa120",
+  psu:"tt750"
 };
 
+let build = {...defaultBuild};
+let customModels = {};
+let explodeAmount = 0;
+let glassVisible = true;
+let labelsVisible = false;
+let sceneObjects = {};
+let labelObjects = [];
+let caseGlass = null;
+let animationParts = [];
 
-// =====================================
-// COMPONENT UI
-// =====================================
-
-const partsList = document.getElementById('partsList');
-
-function createPartsUI() {
-
-  partsList.innerHTML = '';
-
-  for (const key of Object.keys(catalog)) {
-
-    const part = catalog[key];
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'part';
-
-    const top = document.createElement('div');
-    top.className = 'part-top';
-
-    const label = document.createElement('div');
-    label.className = 'part-label';
-    label.textContent = part.icon + '  ' + part.label;
-
-    const price = document.createElement('div');
-    price.className = 'part-price';
-    price.id = 'price-' + key;
-
-    top.append(label);
-
-    const select = document.createElement('select');
-    select.id = 'select-' + key;
-
-    part.options.forEach((option,index) => {
-      const item = document.createElement('option');
-      item.value = index;
-      item.textContent = option.name;
-      select.appendChild(item);
-    });
-
-    select.value = selected[key];
-
-    select.addEventListener('change', () => {
-      selected[key] = Number(select.value);
-      updateEverything();
-    });
-
-    wrapper.append(top,select,price);
-    partsList.appendChild(wrapper);
-
-  }
-
-}
-
-
-// =====================================
-// PRICE AND BUILD SUMMARY
-// =====================================
-
-function getPart(key) {
-  return catalog[key].options[selected[key]];
-}
-
-function getTotal() {
-
-  return Object.keys(catalog).reduce((sum,key) => {
-    return sum + getPart(key).price;
-  },0);
-
-}
-
-function updateSummary() {
-
-  const total = getTotal();
-
-  document.getElementById('total').textContent =
-    '$' + total.toLocaleString('en-US');
-
-  document.getElementById('componentCount').textContent =
-    Object.keys(catalog).length;
-
-  const power = getPart('cpu').power + getPart('gpu').power + 100;
-
-  document.getElementById('power').textContent = power + 'W';
-
-  document.getElementById('category').textContent =
-    getPart('gpu').price > 700 ? 'High-end' : 'Gaming';
-
-  const summary = document.getElementById('summarySpecs');
-
-  summary.innerHTML = '';
-
-  ['cpu','gpu','ram','storage'].forEach(key => {
-
-    const div = document.createElement('div');
-    div.className = 'spec';
-
-    const label = document.createElement('div');
-    label.className = 'spec-label';
-    label.textContent = catalog[key].label;
-
-    const value = document.createElement('div');
-    value.className = 'spec-value';
-    value.textContent = getPart(key).name;
-
-    div.append(label,value);
-    summary.appendChild(div);
-
-  });
-
-  Object.keys(catalog).forEach(key => {
-    document.getElementById('price-' + key).textContent =
-      '$' + getPart(key).price.toLocaleString();
-  });
-
-  updateCompatibility();
-
-}
-
-
-function updateCompatibility() {
-
-  const cpu = getPart('cpu');
-  const board = getPart('motherboard');
-  const psu = getPart('psu');
-  const gpu = getPart('gpu');
-
-  const checks = [
-    {
-      name:'CPU / Motherboard socket',
-      ok:cpu.platform === board.platform,
-      message:cpu.platform === board.platform ?
-        'Compatible sockets' : 'Incompatible CPU and motherboard sockets'
-    },
-    {
-      name:'Power supply',
-      ok:psu.power >= (cpu.power + gpu.power + 150) * 1.25,
-      message:psu.power >= (cpu.power + gpu.power + 150) * 1.25 ?
-        'Estimated power capacity is sufficient' :
-        'Power supply may be undersized'
-    },
-    {
-      name:'Memory type',
-      ok:true,
-      message:'DDR5 memory selected'
-    },
-    {
-      name:'Case / motherboard',
-      ok:true,
-      message:'ATX compatibility not verified in this prototype'
-    }
-  ];
-
-  const incompatible = checks.some(check => !check.ok);
-
-  const compatibility = document.getElementById('compatibility');
-
-  compatibility.style.background =
-    incompatible ? '#38201e' : '#1b2b20';
-
-  compatibility.style.color =
-    incompatible ? '#ff9e87' : 'var(--accent)';
-
-  compatibility.textContent =
-    incompatible ? '⚠ Some compatibility issues detected' :
-    '✓ Basic compatibility checks passed';
-
-  document.getElementById('compatDetails').innerHTML =
-    checks.map(check => `
-      <div class="compat-row">
-        <span>${check.name}</span>
-        <strong style="color:${check.ok ? '#a9e66b' : '#ff9e87'}">
-          ${check.ok ? '✓' : '⚠'} ${check.message}
-        </strong>
-      </div>
-    `).join('');
-
-}
-
-
-// =====================================
-// THREE.JS SCENE
-// =====================================
-
-const viewer = document.getElementById('viewer');
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x111b27);
-
-const camera = new THREE.PerspectiveCamera(
-  42,
-  viewer.clientWidth / viewer.clientHeight,
-  0.1,
-  100
-);
-
-camera.position.set(7,5,8);
+const canvas = document.getElementById("viewer");
 
 const renderer = new THREE.WebGLRenderer({
+  canvas,
   antialias:true,
-  preserveDrawingBuffer:true
+  alpha:true
 });
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(viewer.clientWidth,viewer.clientHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.3;
 
-viewer.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = null;
+
+const camera = new THREE.PerspectiveCamera(
+  38,1,1,3000
+);
+
+camera.position.set(-650,420,650);
 
 const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(0,1.6,0);
+controls.dampingFactor = .06;
+controls.target.set(0,220,0);
 
-scene.add(new THREE.AmbientLight(0xffffff,1.5));
+scene.add(new THREE.HemisphereLight(0xbad8ff,0x18202d,2));
 
-const keyLight = new THREE.DirectionalLight(0xffffff,3);
-keyLight.position.set(5,9,7);
+const keyLight = new THREE.DirectionalLight(0xffffff,2.3);
+keyLight.position.set(-400,700,500);
 scene.add(keyLight);
 
-const rimLight = new THREE.PointLight(0x6dbdff,70,20);
-rimLight.position.set(-5,4,-3);
+const rimLight = new THREE.DirectionalLight(0x4a9eff,1.5);
+rimLight.position.set(400,350,-500);
 scene.add(rimLight);
 
-const greenLight = new THREE.PointLight(0xa9e66b,45,15);
-greenLight.position.set(3,2,4);
-scene.add(greenLight);
-
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(200,200),
-  new THREE.MeshStandardMaterial({
-    color:0x111a24,
-    roughness:0.85
-  })
-);
-
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-.1;
+const floor = new THREE.GridHelper(1000,40,0x31516e,0x1c2c40);
+floor.position.y=-2;
 scene.add(floor);
 
-const grid = new THREE.GridHelper(30,30,0x314451,0x202d39);
-grid.position.y=-.08;
-scene.add(grid);
+function resizeRenderer() {
+  const w=canvas.clientWidth;
+  const h=canvas.clientHeight;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+}
 
+new ResizeObserver(resizeRenderer).observe(canvas);
+resizeRenderer();
 
-// Main assembly group
-
-const assembly = new THREE.Group();
-scene.add(assembly);
+/* =========================================================
+   MATERIALS AND GEOMETRY HELPERS
+========================================================= */
 
 const materials = {
-
-  black:new THREE.MeshStandardMaterial({
-    color:0x18232d,
-    metalness:.75,
-    roughness:.32
-  }),
-
-  dark:new THREE.MeshStandardMaterial({
-    color:0x080e15,
-    metalness:.6,
-    roughness:.4
-  }),
-
-  metal:new THREE.MeshStandardMaterial({
-    color:0x778795,
-    metalness:.8,
-    roughness:.25
+  case:new THREE.MeshStandardMaterial({
+    color:0x202b38,
+    metalness:.72,
+    roughness:.34
   }),
 
   board:new THREE.MeshStandardMaterial({
-    color:0x153e35,
-    metalness:.4,
-    roughness:.55
+    color:0x152d2b,
+    metalness:.25,
+    roughness:.72
   }),
 
-  green:new THREE.MeshStandardMaterial({
-    color:0xa9e66b,
-    emissive:0x365c19,
-    emissiveIntensity:.6
+  metal:new THREE.MeshStandardMaterial({
+    color:0x8798aa,
+    metalness:.8,
+    roughness:.3
+  }),
+
+  black:new THREE.MeshStandardMaterial({
+    color:0x111820,
+    metalness:.4,
+    roughness:.5
+  }),
+
+  blue:new THREE.MeshStandardMaterial({
+    color:0x277ac2,
+    metalness:.55,
+    roughness:.35
+  }),
+
+  cyan:new THREE.MeshStandardMaterial({
+    color:0x48cfc4,
+    metalness:.4,
+    roughness:.35
+  }),
+
+  ram:new THREE.MeshStandardMaterial({
+    color:0x243a55,
+    metalness:.55,
+    roughness:.35
   }),
 
   glass:new THREE.MeshPhysicalMaterial({
-    color:0x9ab5c8,
-    metalness:.15,
-    roughness:.08,
+    color:0x91c9f4,
     transparent:true,
-    opacity:.12,
-    side:THREE.DoubleSide
-  }),
-
-  white:new THREE.MeshStandardMaterial({
-    color:0xc8d2da,
-    metalness:.45,
-    roughness:.3
+    opacity:.10,
+    roughness:.1,
+    metalness:.15,
+    side:THREE.DoubleSide,
+    depthWrite:false
   })
-
 };
 
-
-function box(group,x,y,z,w,h,d,material) {
-
-  const mesh = new THREE.Mesh(
+function box(parent,w,h,d,material,x,y,z,name) {
+  const mesh=new THREE.Mesh(
     new THREE.BoxGeometry(w,h,d),
     material
   );
-
   mesh.position.set(x,y,z);
   mesh.castShadow=true;
   mesh.receiveShadow=true;
-
-  group.add(mesh);
-
+  mesh.userData.partName=name||"";
+  parent.add(mesh);
   return mesh;
-
 }
 
-
-function cylinder(group,x,y,z,radius,depth,material,rotation) {
-
-  const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius,radius,depth,40),
+function cylinder(parent,radius,height,material,x,y,z,rotation) {
+  const mesh=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius,radius,height,32),
     material
   );
-
   mesh.position.set(x,y,z);
-
   if(rotation) mesh.rotation.set(...rotation);
-
-  mesh.castShadow=true;
-  group.add(mesh);
-
+  parent.add(mesh);
   return mesh;
-
 }
 
-
-// Fan creator
-
-function makeFan(group,x,y,z,size=0.35) {
-
-  const fan = new THREE.Group();
-  fan.position.set(x,y,z);
-  group.add(fan);
-
-  cylinder(fan,0,0,0,size,.09,materials.dark,[Math.PI/2,0,0]);
-
-  cylinder(fan,0,0.04,0,size*.72,.02,materials.black,[Math.PI/2,0,0]);
-
-  for(let i=0;i<7;i++) {
-
-    const blade = box(
-      fan,
-      Math.cos(i*Math.PI/3.5)*size*.35,
-      Math.sin(i*Math.PI/3.5)*size*.35,
-      .06,
-      size*.24,
-      size*.55,
-      .025,
-      materials.metal
-    );
-
-    blade.rotation.z=i*Math.PI/3.5;
-
-  }
-
-  cylinder(fan,0,0,.09,size*.13,.08,materials.green,[Math.PI/2,0,0]);
-
-  return fan;
-
+function createGroup(name) {
+  const group=new THREE.Group();
+  group.name=name;
+  scene.add(group);
+  sceneObjects[name]=group;
+  return group;
 }
 
-
-// =====================================
-// PC ASSEMBLY GENERATOR
-// =====================================
-
-let exploded = false;
-
-function buildPC() {
-
-  while(assembly.children.length) {
-    const child=assembly.children[0];
-    assembly.remove(child);
+function clearAssembly() {
+  for(const key of Object.keys(sceneObjects)) {
+    const group=sceneObjects[key];
+    scene.remove(group);
   }
 
-  const caseType = getPart('case').size;
+  sceneObjects={};
+  labelObjects=[];
+  animationParts=[];
+  caseGlass=null;
+}
 
-  const dimensions = {
-    compact:{w:3.3,h:3.8,d:2.5},
-    standard:{w:3.8,h:4.5,d:2.8},
-    large:{w:4.1,h:4.7,d:3},
-    full:{w:4.4,h:5.2,d:3.2}
-  };
+/* =========================================================
+   CASE MODEL
+========================================================= */
 
-  const size=dimensions[caseType];
+function createCase() {
 
-  const w=size.w;
-  const h=size.h;
-  const d=size.d;
+  const g=createGroup("Case");
 
-  const offset=exploded ? .35 : 0;
+  const W=230,H=466,D=453;
+  const t=5;
 
-  // Case bottom and top
+  // Structural outer frame.
+  box(g,W,t,D,materials.case,0,t/2,0,"Case floor");
+  box(g,W,t,D,materials.case,0,H-t/2,0,"Case roof");
 
-  box(assembly,0,.12,0,w,.2,d,materials.black);
-  box(assembly,0,h,0,w,.18,d,materials.black);
+  box(g,t,H,D,materials.case,-W/2+t/2,H/2,0,"Rear side frame");
+  box(g,t,H,D,materials.case,W/2-t/2,H/2,0,"Right side frame");
 
-  // Rear panel
+  // Front and rear vertical panels.
+  box(g,W,H,t,materials.case,0,H/2,D/2-t/2,"Front panel");
+  box(g,W,H,t,materials.case,0,H/2,-D/2+t/2,"Rear panel");
 
-  box(assembly,-w/2,.12+h/2,0,.15,h,d,materials.black);
-
-  // Front panel
-
-  box(assembly,w/2,.12+h/2,0,.12,h,d,materials.dark);
-
-  // Structural rails
-
-  for(const x of [-w/2,w/2]) {
-    for(const z of [-d/2,d/2]) {
-      box(assembly,x,h/2,z,.12,h,.12,materials.metal);
-    }
-  }
-
-  // Glass side panel
-
-  const glass = box(
-    assembly,
-    0,h/2,d/2+.04,
-    w-.25,h-.3,.035,
-    materials.glass
-  );
-
-  glass.material = materials.glass;
-
-  // Motherboard
-
-  const boardY=1.75+offset;
-
-  box(
-    assembly,
-    -w/2+.45,
-    boardY,
-    0,
-    .12,
-    2.6,
-    d-.4,
-    materials.board
-  );
-
-  // CPU
-
-  box(
-    assembly,
-    -w/2+.55,
-    boardY+.25,
-    -.15,
-    .48,.48,.15,
-    materials.metal
-  );
-
-  box(
-    assembly,
-    -w/2+.55,
-    boardY+.25,
-    -.15,
-    .29,.29,.18,
-    materials.white
-  );
-
-  // RAM sticks
-
-  for(let i=0;i<2;i++) {
-
-    box(
-      assembly,
-      -w/2+.6,
-      boardY+.35,
-      -.65-i*.4,
-      .13,1.0,.2,
-      materials.black
-    );
-
-    box(
-      assembly,
-      -w/2+.6,
-      boardY+.35,
-      -.65-i*.4,
-      .16,.07,.23,
-      materials.green
-    );
-
-  }
-
-  // GPU
-
-  const gpuLength =
-    getPart('gpu').price > 800 ? 2.3 : 1.9;
-
-  const gpu = new THREE.Group();
-  gpu.position.set(.15,1.5+offset,.1);
-  assembly.add(gpu);
-
-  box(gpu,0,0,0,gpuLength,.38,.85,materials.dark);
-
+  // Front intake fans.
   for(let i=0;i<3;i++) {
-    makeFan(
-      gpu,
-      -gpuLength/2+.4+i*(gpuLength-.8)/2,
-      0,
-      .45,
-      .28
-    );
-  }
+    const y=115+i*112;
+    cylinder(g,57,12,materials.black,0,y,D/2-15,[Math.PI/2,0,0]);
 
-  box(gpu,0,-.2,0,gpuLength,.04,.9,materials.metal);
-
-  // CPU cooler
-
-  const coolerName=getPart('cooler').name;
-
-  if(coolerName.includes('Liquid')) {
-
-    const size360=coolerName.includes('360');
-
-    const radiatorWidth=size360 ? 2.8 : 2.1;
-
-    box(
-      assembly,
-      0,h-.55,0,
-      radiatorWidth,.35,.8,
-      materials.black
-    );
-
-    const fanCount=size360 ? 3 : 2;
-
-    for(let i=0;i<fanCount;i++) {
-      makeFan(
-        assembly,
-        -radiatorWidth/2+.45+i*(radiatorWidth-.9)/(fanCount-1 || 1),
-        h-.3,
-        .43,
-        .25
+    for(let a=0;a<8;a++) {
+      const angle=a*Math.PI/4;
+      const blade=box(
+        g,7,47,2,materials.metal,
+        Math.cos(angle)*22,
+        y+Math.sin(angle)*22,
+        D/2-21,
+        "Front fan blade"
       );
+      blade.rotation.z=angle;
     }
 
-    box(
-      assembly,
-      -w/2+.55,
-      boardY+.25,
-      -.15,
-      .75,.12,.75,
-      materials.black
-    );
-
-  } else {
-
-    box(
-      assembly,
-      -w/2+.55,
-      boardY+.75,
-      -.15,
-      .85,.9,.75,
-      materials.metal
-    );
-
-    makeFan(
-      assembly,
-      -w/2+.55,
-      boardY+.75,
-      .28,
-      .3
-    );
-
+    cylinder(g,12,14,materials.blue,0,y,D/2-22,[Math.PI/2,0,0]);
   }
 
-  // Storage drive
+  // Rear exhaust fan.
+  cylinder(g,57,10,materials.black,0,350,-D/2+15,[Math.PI/2,0,0]);
 
-  box(
-    assembly,
-    -w/2+.55,
-    .75,
-    -d/2+.45,
-    .8,.15,.7,
-    materials.metal
+  // PSU shroud.
+  box(g,W-12,45,210,materials.black,0,50,75,"PSU shroud");
+
+  // Glass side panel.
+  caseGlass=box(
+    g,3,H-10,D-10,
+    materials.glass,
+    -W/2-2,H/2,0,
+    "Glass side panel"
   );
 
-  // PSU
+  // Side rails.
+  box(g,5,8,D,materials.metal,-W/2-3,8,0);
+  box(g,5,8,D,materials.metal,-W/2-3,H-8,0);
 
-  box(
-    assembly,
-    0,.65,-d/2+.55,
-    1.6,.9,1.1,
-    materials.black
-  );
-
-  makeFan(
-    assembly,
-    0,.65,-d/2+.55,
-    .3
-  );
-
-  // Case fans
-
-  makeFan(assembly,-.2,h-.2,-d/2+.2,.35);
-  makeFan(assembly,.6,h-.2,-d/2+.2,.35);
-
-  // Decorative lighting
-
-  box(
-    assembly,
-    0,.25,d/2-.08,
-    w-.4,.035,.035,
-    materials.green
-  );
-
-  // Exploded arrangement
-
-  if(exploded) {
-
-    assembly.children.forEach((child,index) => {
-      if(index>10) child.position.y += (index%3)*.3;
-    });
-
-  }
-
-  assembly.position.y=.2;
-
+  return g;
 }
 
+/* =========================================================
+   MOTHERBOARD AND COMPONENTS
+========================================================= */
 
-// =====================================
-// CAMERA CONTROLS
-// =====================================
+function createMotherboard() {
 
-function setView(view) {
+  const g=createGroup("Motherboard");
 
-  const positions = {
+  const p=parts[build.board];
 
-    front:[0,2.8,11],
-    side:[10,3,0],
-    top:[0,12,0.1],
-    default:[7,5,8]
+  // Board is vertical in the case.
+  box(
+    g,6,p.y,p.z,
+    materials.board,
+    -86,275,-35,
+    "Motherboard PCB"
+  );
 
-  };
+  // VRM heatsinks.
+  box(g,13,25,110,materials.metal,-76,385,-35);
+  box(g,13,30,90,materials.metal,-76,275,75);
 
-  const pos=positions[view];
+  // Chipset heatsink.
+  box(g,12,55,55,materials.metal,-76,225,55);
 
-  camera.position.set(...pos);
-  controls.target.set(0,2,0);
-  controls.update();
+  // PCIe slot.
+  box(g,8,8,190,materials.metal,-74,160,-30);
 
+  // M.2 drive and slots.
+  box(g,3,5,80,materials.metal,-72,245,-5);
+
+  // Rear IO block.
+  box(g,22,85,75,materials.black,-75,350,-142);
+
+  // Board mounting screws.
+  for(const y of [165,385]) {
+    for(const z of [-145,75]) {
+      cylinder(g,3,2,materials.metal,-81,y,z,[0,0,Math.PI/2]);
+    }
+  }
+
+  return g;
 }
 
-window.setView=setView;
+function createCPU() {
 
-window.toggleExploded=()=> {
-  exploded=!exploded;
-  buildPC();
-};
+  const g=createGroup("CPU");
 
-window.resetBuild=()=> {
+  box(
+    g,40,5,40,
+    materials.metal,
+    -65,310,5,
+    "CPU"
+  );
 
-  selected={
-    cpu:0,
-    gpu:1,
-    motherboard:0,
-    ram:1,
-    storage:1,
-    cooler:1,
-    psu:1,
-    case:2
+  box(
+    g,27,1,27,
+    materials.blue,
+    -61,313,5,
+    "CPU heat spreader"
+  );
+
+  return g;
+}
+
+function createCooler() {
+
+  const g=createGroup("CPU Cooler");
+
+  // Reference dual tower cooler.
+  box(g,110,155,48,materials.metal,-5,315,-20,"Cooler tower 1");
+  box(g,110,155,48,materials.metal,-5,315,34,"Cooler tower 2");
+
+  // Heat pipes.
+  for(let i=0;i<6;i++) {
+    const z=-43+i*17;
+    cylinder(g,3,110,materials.metal,-62,315,z,[0,0,Math.PI/2]);
+  }
+
+  // Two fans.
+  for(const z of [-48,62]) {
+    box(g,25,120,120,materials.black,55,315,z,"Cooler fan frame");
+
+    cylinder(g,10,5,materials.cyan,69,315,z,[0,0,Math.PI/2]);
+
+    for(let i=0;i<7;i++) {
+      const angle=i*Math.PI*2/7;
+      const blade=box(
+        g,4,9,43,
+        materials.metal,
+        68,
+        315+Math.cos(angle)*24,
+        z+Math.sin(angle)*24
+      );
+      blade.rotation.x=angle;
+    }
+  }
+
+  return g;
+}
+
+function createGPU() {
+
+  const g=createGroup("GPU");
+
+  const p=parts[build.gpu];
+
+  box(
+    g,p.x,p.y,p.z,
+    materials.black,
+    -15,145,15,
+    "GPU body"
+  );
+
+  // Front plate.
+  box(
+    g,3,p.y-8,p.z-8,
+    materials.blue,
+    12,145,15,
+    "GPU faceplate"
+  );
+
+  // Two fans.
+  for(const z of [-55,85]) {
+    cylinder(g,35,4,materials.metal,16,145,z,[0,0,Math.PI/2]);
+    cylinder(g,8,5,materials.cyan,19,145,z,[0,0,Math.PI/2]);
+  }
+
+  // PCI bracket.
+  box(g,3,120,15,materials.metal,-45,145,-125);
+
+  return g;
+}
+
+function createRAM() {
+
+  const g=createGroup("RAM");
+
+  for(const z of [-45,0,45,90]) {
+    box(
+      g,7,34,12,
+      materials.ram,
+      -74,315,z,
+      "RAM module"
+    );
+
+    box(
+      g,8,3,10,
+      materials.metal,
+      -73,333,z
+    );
+  }
+
+  return g;
+}
+
+function createSSD() {
+
+  const g=createGroup("Storage");
+
+  box(
+    g,3,22,80,
+    materials.black,
+    -68,240,0,
+    "M.2 SSD"
+  );
+
+  box(
+    g,1,16,48,
+    materials.metal,
+    -66,241,0,
+    "SSD controller"
+  );
+
+  return g;
+}
+
+function createPSU() {
+
+  const g=createGroup("Power Supply");
+
+  const p=parts[build.psu];
+
+  box(
+    g,p.x,p.y,p.z,
+    materials.black,
+    0,55,75,
+    "Power supply"
+  );
+
+  cylinder(g,45,3,materials.metal,0,100,75,[Math.PI/2,0,0]);
+
+  return g;
+}
+
+/* =========================================================
+   CUSTOM MODEL IMPORTS
+========================================================= */
+
+function fitCustomModel(object,slot) {
+
+  const p=parts[build[slot]];
+  if(!p) return object;
+
+  object.updateMatrixWorld(true);
+
+  const bounds=new THREE.Box3().setFromObject(object);
+  const size=new THREE.Vector3();
+  const center=new THREE.Vector3();
+
+  bounds.getSize(size);
+  bounds.getCenter(center);
+
+  const longest=Math.max(size.x,size.y,size.z);
+  const targetLongest=Math.max(p.x,p.y,p.z);
+
+  if(longest>0) {
+    const scale=targetLongest/longest;
+    object.scale.multiplyScalar(scale);
+  }
+
+  object.position.sub(center);
+  object.updateMatrixWorld(true);
+
+  return object;
+}
+
+async function loadCustomFile(file,slot) {
+
+  const extension=file.name.split(".").pop().toLowerCase();
+  let object;
+
+  try {
+
+    if(extension==="stl") {
+      const loader=new STLLoader();
+      const geometry=loader.parse(await file.arrayBuffer());
+
+      geometry.computeVertexNormals();
+
+      object=new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({
+          color:0x6d9fbd,
+          metalness:.55,
+          roughness:.38
+        })
+      );
+
+    } else if(extension==="obj") {
+
+      const loader=new OBJLoader();
+      object=loader.parse(await file.text());
+
+    } else if(extension==="glb" || extension==="gltf") {
+
+      const loader=new GLTFLoader();
+
+      const url=URL.createObjectURL(file);
+
+      const gltf=await new Promise((resolve,reject)=>{
+        loader.load(url,resolve,undefined,reject);
+      });
+
+      URL.revokeObjectURL(url);
+      object=gltf.scene;
+
+    } else {
+      throw new Error("Unsupported model format.");
+    }
+
+    fitCustomModel(object,slot);
+
+    customModels[slot]=object;
+
+    showToast(file.name+" imported successfully.");
+    rebuildAssembly();
+
+  } catch(error) {
+    console.error(error);
+    showToast("Could not import this model. Check its file format.");
+  }
+}
+
+/* =========================================================
+   ASSEMBLY
+========================================================= */
+
+function rebuildAssembly() {
+
+  clearAssembly();
+
+  createCase();
+
+  const creators={
+    board:createMotherboard,
+    cpu:createCPU,
+    cooler:createCooler,
+    gpu:createGPU,
+    ram:createRAM,
+    ssd:createSSD,
+    psu:createPSU
   };
 
-  exploded=false;
+  for(const [slot,creator] of Object.entries(creators)) {
 
-  createPartsUI();
-  updateEverything();
+    if(customModels[slot]) {
 
-};
+      const group=createGroup(slot);
+      group.add(customModels[slot].clone(true));
 
-
-// =====================================
-// STL CAD EXPORT
-// =====================================
-
-window.exportCAD=()=> {
-
-  if(
-    getPart('cpu').platform !==
-    getPart('motherboard').platform
-  ) {
-    alert('Your CPU and motherboard sockets do not match. Fix compatibility before exporting.');
-    return;
+    } else {
+      creator();
+    }
   }
+
+  updateExplodedView();
+  updateLabels();
+  updateAllPanels();
+}
+
+function updateExplodedView() {
+
+  const a=explodeAmount/100;
+
+  const offsets={
+    "CPU":new THREE.Vector3(-a*100,a*35,0),
+    "CPU Cooler":new THREE.Vector3(-a*180,a*80,0),
+    "GPU":new THREE.Vector3(0,-a*80,a*150),
+    "RAM":new THREE.Vector3(0,a*100,0),
+    "Storage":new THREE.Vector3(-a*90,0,a*100),
+    "Power Supply":new THREE.Vector3(0,-a*110,-a*100),
+    "Motherboard":new THREE.Vector3(-a*80,0,0)
+  };
+
+  for(const [name,group] of Object.entries(sceneObjects)) {
+
+    if(name==="Case") {
+      group.position.set(0,0,0);
+      continue;
+    }
+
+    const offset=offsets[name];
+
+    if(offset) group.position.copy(offset);
+  }
+
+  document.getElementById("explodeValue").textContent=explodeAmount+"%";
+}
+
+function updateLabels() {
+
+  for(const item of labelObjects) scene.remove(item);
+  labelObjects=[];
+
+  if(!labelsVisible) return;
+
+  const labelData=[
+    ["CPU",new THREE.Vector3(0,335,5)],
+    ["CPU COOLER",new THREE.Vector3(70,420,20)],
+    ["GPU",new THREE.Vector3(30,160,120)],
+    ["RAM",new THREE.Vector3(-65,360,100)],
+    ["MOTHERBOARD",new THREE.Vector3(-90,275,-35)],
+    ["POWER SUPPLY",new THREE.Vector3(0,70,160)]
+  ];
+
+  for(const [name,pos] of labelData) {
+
+    const marker=new THREE.Mesh(
+      new THREE.SphereGeometry(4,12,12),
+      new THREE.MeshBasicMaterial({color:0x65e0d1})
+    );
+
+    marker.position.copy(pos);
+    scene.add(marker);
+    labelObjects.push(marker);
+  }
+}
+
+/* =========================================================
+   COMPATIBILITY ANALYSIS
+========================================================= */
+
+function runChecks() {
+
+  const c=parts[build.case];
+  const gpu=parts[build.gpu];
+  const cooler=parts[build.cooler];
+  const psu=parts[build.psu];
+  const board=parts[build.board];
+  const cpu=parts[build.cpu];
+  const ram=parts[build.ram];
+
+  const checks=[];
+
+  function add(label,status,detail) {
+    checks.push({label,status,detail});
+  }
+
+  add(
+    "CPU socket and motherboard",
+    cpu.socket===board.socket?"good":"bad",
+    cpu.socket===board.socket
+      ?"AM5 CPU and AM5 motherboard."
+      :"The CPU socket does not match the motherboard."
+  );
+
+  add(
+    "Memory generation",
+    ram.memory===board.memory?"good":"bad",
+    ram.memory===board.memory
+      ?"DDR5 memory matches the motherboard."
+      :"Memory generation does not match."
+  );
+
+  add(
+    "Graphics card clearance",
+    gpu.z<=c.gpuLimit?"good":"bad",
+    gpu.z+" mm GPU length / "+c.gpuLimit+" mm case limit."
+  );
+
+  add(
+    "CPU cooler clearance",
+    cooler.y<=c.coolerLimit?"good":"bad",
+    cooler.y+" mm cooler height / "+c.coolerLimit+" mm case limit."
+  );
+
+  add(
+    "Power supply clearance",
+    psu.z<=c.psuLimit?"good":"bad",
+    psu.z+" mm PSU depth / "+c.psuLimit+" mm case limit."
+  );
+
+  add(
+    "Motherboard form factor",
+    board.form==="Micro-ATX"?"good":"warn",
+    board.form==="Micro-ATX"
+      ?"Micro-ATX is supported by this case."
+      :"Check motherboard form-factor support."
+  );
+
+  const failures=checks.filter(x=>x.status==="bad").length;
+  const warnings=checks.filter(x=>x.status==="warn").length;
+
+  document.getElementById("compatStatus").textContent=
+    failures ? failures+" issue(s)" :
+    warnings ? "Review needed" :
+    "No detected conflicts";
+
+  document.getElementById("compatStatus").style.color=
+    failures ? "var(--red)" :
+    warnings ? "var(--yellow)" :
+    "var(--green)";
+
+  document.getElementById("checks").innerHTML=checks.map(x=>`
+    <div class="check-item">
+      <span class="check-icon check-${x.status}">
+        ${x.status==="good"?"✓":x.status==="bad"?"✕":"!"}
+      </span>
+      <div>
+        <strong>${x.label}</strong><br>
+        <span class="muted">${x.detail}</span>
+      </div>
+    </div>
+  `).join("");
+
+  // A rough planning estimate, not a measured system load.
+  const estimated=65+230+80+40+35+35;
+  document.getElementById("powerValue").textContent=estimated+"W";
+}
+
+function updateBOM() {
+
+  const body=document.getElementById("bomBody");
+
+  body.innerHTML=slots.map(([slot,label])=>{
+
+    const p=parts[build[slot]];
+    if(!p) return "";
+
+    const dimensions=p.x+" × "+p.y+" × "+p.z;
+
+    return `
+      <tr>
+        <td>${label}</td>
+        <td>${p.name}</td>
+        <td>${dimensions}</td>
+        <td style="color:${p.verified?"var(--green)":"var(--yellow)"}">
+          ${p.verified?"Manufacturer data":"Reference / approximate"}
+        </td>
+      </tr>
+    `;
+
+  }).join("");
+}
+
+function updateComponentInfo() {
+
+  const selects=[
+    "caseSelect","cpuSelect","boardSelect","gpuSelect",
+    "ramSelect","ssdSelect","coolerSelect","psuSelect"
+  ];
+
+  const active=selects.find(id=>document.activeElement.id===id);
+
+  if(!active) return;
+
+  const slot=active.replace("Select","");
+  const p=parts[build[slot]];
+
+  if(!p) return;
+
+  document.getElementById("componentInfo").innerHTML=`
+    <strong>${p.name}</strong><br>
+    Type: ${p.type}<br>
+    Dimensions: ${p.x} × ${p.y} × ${p.z} mm<br>
+    Data: ${p.verified?"Manufacturer specification":"Approximate visual reference"}<br>
+    Source: ${p.source}
+  `;
+}
+
+function updateAllPanels() {
+  runChecks();
+  updateBOM();
+}
+
+/* =========================================================
+   EXPORTS
+========================================================= */
+
+function downloadBlob(blob,filename) {
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+
+  a.href=url;
+  a.download=filename;
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportSTL() {
 
   const exporter=new STLExporter();
 
-  const data=exporter.parse(assembly,{binary:true});
+  const result=exporter.parse(scene,{
+    binary:true
+  });
 
   const blob=new Blob(
-    [data],
-    {type:'application/sla'}
+    [result.buffer],
+    {type:"application/octet-stream"}
   );
 
-  const url=URL.createObjectURL(blob);
+  downloadBlob(blob,"slateforge-assembly.stl");
 
-  const link=document.createElement('a');
-
-  link.href=url;
-  link.download='SlateForge-PC-Assembly.stl';
-
-  link.click();
-
-  URL.revokeObjectURL(url);
-
-};
-
-
-// =====================================
-// ORDER SYSTEM
-// =====================================
-
-let orderType='parts';
-
-window.openModal=(type)=> {
-
-  orderType=type;
-
-  const isPrebuilt=type==='prebuilt';
-
-  document.getElementById('modalTitle').textContent=
-    isPrebuilt ? 'Request an assembled PC' :
-    'Order individual components';
-
-  document.getElementById('modalDescription').textContent=
-    isPrebuilt ?
-    'Request a quotation for a complete PC built to your specifications.' :
-    'Request a quotation for the individual components in your configuration.';
-
-  document.getElementById('orderDetails').innerHTML=`
-    <div class="spec">
-      <div class="spec-label">Your configuration</div>
-      <div class="spec-value">${Object.keys(catalog).map(key =>
-        catalog[key].label+': '+getPart(key).name
-      ).join('<br>')}</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Estimated component price</div>
-      <div class="spec-value" style="color:var(--accent);font-size:23px">
-        $${getTotal().toLocaleString()}
-      </div>
-    </div>
-  `;
-
-  document.getElementById('orderModal').classList.add('open');
-
-};
-
-window.closeModal=()=> {
-  document.getElementById('orderModal').classList.remove('open');
-};
-
-
-window.submitOrder=()=> {
-
-  const email=document.getElementById('customerEmail').value;
-
-  if(!email || !email.includes('@')) {
-    alert('Please enter a valid email address.');
-    return;
-  }
-
-  const isPrebuilt=orderType==='prebuilt';
-
-  const parts=Object.keys(catalog).map(key =>
-    catalog[key].label+': '+getPart(key).name
-  ).join('\n');
-
-  const subject=encodeURIComponent(
-    'SlateForge - '+(isPrebuilt?'Complete PC':'PC Components')+' Inquiry'
-  );
-
-  const body=encodeURIComponent(
-    'SlateForge inquiry\n\n'+
-    'Customer email: '+email+'\n\n'+
-    'Request: '+(isPrebuilt?'Prebuilt PC':'Individual components')+
-    '\n\n'+parts+
-    '\n\nEstimated component total: $'+getTotal()
-  );
-
-  window.location.href=
-    'mailto:YOUR_BUSINESS_EMAIL@example.com'+
-    '?subject='+subject+'&body='+body;
-
-};
-
-
-// =====================================
-// UPDATE EVERYTHING
-// =====================================
-
-function updateEverything() {
-  updateSummary();
-  buildPC();
+  showToast("Assembly STL exported.");
 }
 
-createPartsUI();
-updateEverything();
+function downloadBOM() {
 
+  const rows=[
+    ["Component","Model","X mm","Y mm","Z mm","Data quality"]
+  ];
 
-// =====================================
-// RESPONSIVE VIEWER
-// =====================================
+  for(const [slot,label] of slots) {
+    const p=parts[build[slot]];
 
-const resizeObserver=new ResizeObserver(()=> {
+    rows.push([
+      label,
+      p.name,
+      p.x,
+      p.y,
+      p.z,
+      p.verified?"Manufacturer specification":"Approximate reference"
+    ]);
+  }
 
-  const width=viewer.clientWidth;
-  const height=viewer.clientHeight;
+  const csv=rows.map(row=>
+    row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(",")
+  ).join("\n");
 
-  camera.aspect=width/height;
-  camera.updateProjectionMatrix();
+  downloadBlob(
+    new Blob([csv],{type:"text/csv"}),
+    "slateforge-parts-list.csv"
+  );
 
-  renderer.setSize(width,height);
+  showToast("Parts list downloaded.");
+}
+
+function saveBuild() {
+
+  const data={
+    application:"SlateForge",
+    version:1,
+    build,
+    dimensions:"millimeters",
+    savedAt:new Date().toISOString()
+  };
+
+  downloadBlob(
+    new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),
+    "slateforge-build.json"
+  );
+
+  showToast("Build configuration saved.");
+}
+
+function loadBuildFile(file) {
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+
+    try {
+
+      const data=JSON.parse(reader.result);
+
+      if(!data.build) throw new Error("Invalid build file");
+
+      for(const slot of Object.keys(defaultBuild)) {
+
+        if(parts[data.build[slot]]) {
+          build[slot]=data.build[slot];
+        }
+      }
+
+      syncSelectors();
+      rebuildAssembly();
+
+      showToast("Build configuration loaded.");
+
+    } catch(error) {
+      showToast("Invalid SlateForge build file.");
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+/* =========================================================
+   VIEW CONTROLS
+========================================================= */
+
+function setView(view) {
+
+  const positions={
+    front:[0,300,750],
+    side:[-750,300,0],
+    top:[0,900,0],
+    iso:[-650,420,650]
+  };
+
+  camera.position.set(...positions[view]);
+  controls.target.set(0,220,0);
+  controls.update();
+}
+
+function toggleGlass() {
+
+  glassVisible=!glassVisible;
+
+  if(caseGlass) caseGlass.visible=glassVisible;
+
+  showToast(glassVisible?"Glass enabled":"Glass hidden");
+}
+
+function toggleLabels() {
+
+  labelsVisible=!labelsVisible;
+  updateLabels();
+}
+
+function renderLoop() {
+
+  requestAnimationFrame(renderLoop);
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+renderLoop();
+
+/* =========================================================
+   USER INTERFACE
+========================================================= */
+
+const selectorMap={
+  case:"caseSelect",
+  cpu:"cpuSelect",
+  board:"boardSelect",
+  gpu:"gpuSelect",
+  ram:"ramSelect",
+  ssd:"ssdSelect",
+  cooler:"coolerSelect",
+  psu:"psuSelect"
+};
+
+function syncSelectors() {
+
+  for(const [slot,id] of Object.entries(selectorMap)) {
+    document.getElementById(id).value=build[slot];
+  }
+}
+
+for(const [slot,id] of Object.entries(selectorMap)) {
+
+  const select=document.getElementById(id);
+
+  select.addEventListener("change",()=>{
+
+    build[slot]=select.value;
+
+    rebuildAssembly();
+    updateComponentInfo();
+  });
+
+  select.addEventListener("focus",updateComponentInfo);
+}
+
+document.getElementById("explode").addEventListener("input",event=>{
+
+  explodeAmount=Number(event.target.value);
+  updateExplodedView();
 
 });
 
-resizeObserver.observe(viewer);
+document.getElementById("loadBuild").addEventListener("change",event=>{
 
+  const file=event.target.files[0];
 
-// =====================================
-// RENDER LOOP
-// =====================================
+  if(file) loadBuildFile(file);
 
-function animate() {
+  event.target.value="";
+});
 
-  requestAnimationFrame(animate);
+/* =========================================================
+   UPLOAD INTERFACE
+========================================================= */
 
-  controls.update();
+function createUploadInterface() {
 
-  renderer.render(scene,camera);
+  const container=document.getElementById("uploads");
 
+  const uploadSlots=[
+    ["board","Motherboard"],
+    ["gpu","Graphics card"],
+    ["cpu","Processor"],
+    ["cooler","CPU cooler"],
+    ["ram","Memory"],
+    ["ssd","Storage"],
+    ["psu","Power supply"],
+    ["case","Case"]
+  ];
+
+  container.innerHTML=uploadSlots.map(([slot,label])=>`
+    <div class="upload-row">
+      <strong>${label}</strong>
+      <input
+        type="file"
+        accept=".stl,.obj,.glb,.gltf"
+        data-slot="${slot}"
+      >
+    </div>
+  `).join("");
+
+  container.querySelectorAll("input").forEach(input=>{
+
+    input.addEventListener("change",event=>{
+
+      const file=event.target.files[0];
+      if(!file) return;
+
+      const slot=input.dataset.slot;
+
+      loadCustomFile(file,slot);
+      input.value="";
+
+    });
+
+  });
 }
 
-animate();
+/* =========================================================
+   RESET AND NOTIFICATIONS
+========================================================= */
 
-document.getElementById('year').textContent=
-  new Date().getFullYear();
+function resetBuild() {
+
+  build={...defaultBuild};
+  customModels={};
+
+  syncSelectors();
+  rebuildAssembly();
+
+  showToast("Reference build restored.");
+}
+
+function showToast(message) {
+
+  const toast=document.getElementById("toast");
+
+  toast.textContent=message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timer);
+
+  showToast.timer=setTimeout(()=>{
+    toast.classList.remove("show");
+  },2500);
+}
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+createUploadInterface();
+syncSelectors();
+rebuildAssembly();
+setView("iso");
 
 </script>
 
